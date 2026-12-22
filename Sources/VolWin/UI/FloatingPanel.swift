@@ -181,6 +181,7 @@ public final class FloatingPanelController: NSObject, NSWindowDelegate, Observab
     // MARK: - Glass Shell
 
     private func makeShellView(frame: NSRect, contentView: NSView) -> NSView {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             let glassView = NSGlassEffectView(frame: frame)
             glassView.cornerRadius = panelCornerRadius
@@ -189,20 +190,20 @@ public final class FloatingPanelController: NSObject, NSWindowDelegate, Observab
             glassView.contentView = contentView
             glassView.autoresizingMask = [.width, .height]
             return glassView
-        } else {
-            let effectView = NSVisualEffectView(frame: frame)
-            effectView.material = .hudWindow
-            effectView.blendingMode = .behindWindow
-            effectView.state = .active
-            effectView.wantsLayer = true
-            effectView.layer?.cornerRadius = panelCornerRadius
-            effectView.layer?.masksToBounds = true
-            effectView.layer?.borderWidth = 0.75
-            effectView.layer?.borderColor = NSColor.separatorColor.withAlphaComponent(0.35).cgColor
-            effectView.autoresizingMask = [.width, .height]
-            effectView.addSubview(contentView)
-            return effectView
         }
+        #endif
+        let effectView = NSVisualEffectView(frame: frame)
+        effectView.material = .hudWindow
+        effectView.blendingMode = .behindWindow
+        effectView.state = .active
+        effectView.wantsLayer = true
+        effectView.layer?.cornerRadius = panelCornerRadius
+        effectView.layer?.masksToBounds = true
+        effectView.layer?.borderWidth = 0.75
+        effectView.layer?.borderColor = NSColor.separatorColor.withAlphaComponent(0.35).cgColor
+        effectView.autoresizingMask = [.width, .height]
+        effectView.addSubview(contentView)
+        return effectView
     }
 
     private func observeLayoutTriggers() {
